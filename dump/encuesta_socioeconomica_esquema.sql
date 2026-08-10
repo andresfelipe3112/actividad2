@@ -226,4 +226,4 @@ USE `encuesta_socioeconomica`;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-08-10  2:34:43
+-- Dump completed on 2026-08-10  3:09:30

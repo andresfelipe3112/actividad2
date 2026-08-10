@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# ---------------------------------------------------------------------
+#  Ejecuta un guion de Python con un interprete que tenga instaladas las
+#  librerias que la actividad necesita.
+#
+#  En este equipo conviven varios Python y el que resuelve 'python3' en
+#  la terminal (/usr/local/bin/python3, version 3.13) no tiene las
+#  dependencias; el que si las tiene es el de pyenv 3.11.4. Este
+#  envoltorio localiza un interprete valido y evita tener que recordar
+#  la ruta.
+#
+#  Uso:
+#     ./scripts/py scripts/db_load.py
+#     ./scripts/py scripts/genera_informe.py
+#     ./scripts/py -c "import openpyxl; print(openpyxl.__version__)"
+# ---------------------------------------------------------------------
+set -uo pipefail
+
+REQUERIDAS="openpyxl docx cairosvg mysql.connector"
+
+# Candidatos en orden de preferencia
+CANDIDATOS=(
+    "$HOME/.pyenv/versions/3.11.4/bin/python3"
+    "$HOME/.pyenv/shims/python3"
+    "$(command -v python3 || true)"
+    /usr/local/bin/python3
+    /opt/homebrew/bin/python3
+    /usr/bin/python3
+)
+
+tiene_dependencias() {
+    "$1" - "$REQUERIDAS" <<'PY' >/dev/null 2>&1
+import importlib, sys
+for modulo in sys.argv[1].split():
+    importlib.import_module(modulo)
+PY
+}
+
+for interprete in "${CANDIDATOS[@]}"; do
+    [ -n "$interprete" ] && [ -x "$interprete" ] || continue
+    if tiene_dependencias "$interprete"; then
+        exec "$interprete" "$@"
+    fi
+done
+
+# Ningun interprete sirve: se informa con precision que falta y donde.
+cat >&2 <<FIN
+
+ERROR: no se encontro un Python con las dependencias de la actividad.
+
+Se requieren: $REQUERIDAS
+
+Interpretes examinados:
+FIN
+for interprete in "${CANDIDATOS[@]}"; do
+    [ -n "$interprete" ] && [ -x "$interprete" ] || continue
+    version=$("$interprete" --version 2>&1)
+    faltan=$("$interprete" - "$REQUERIDAS" <<'PY' 2>/dev/null
+import importlib, sys
+ausentes = []
+for modulo in sys.argv[1].split():
+    try:
+        importlib.import_module(modulo)
+    except Exception:
+        ausentes.append(modulo)
+print(", ".join(ausentes))
+PY
+)
+    printf '  %-58s %-14s falta: %s\n' "$interprete" "$version" "${faltan:-?}" >&2
+done
+cat >&2 <<'FIN'
+
+Para instalarlas en el interprete de pyenv:
+  ~/.pyenv/versions/3.11.4/bin/python3 -m pip install openpyxl python-docx cairosvg mysql-connector-python
+
+FIN
+exit 1

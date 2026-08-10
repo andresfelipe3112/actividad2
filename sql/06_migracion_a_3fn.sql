@@ -14,6 +14,28 @@
 
 USE encuesta_socioeconomica;
 
+-- ---------------------------------------------------------------------
+--  PASO 0: se vacian las relaciones destino para que el guion pueda
+--          reejecutarse sin volver a crear las tablas.
+--
+--  El orden es obligatorio: primero la tabla que contiene las claves
+--  ajenas y despues los catalogos a los que apuntan, porque la regla
+--  ON DELETE RESTRICT impide borrar un elemento de catalogo en uso. Se
+--  emplea DELETE y no TRUNCATE porque TRUNCATE no esta permitido sobre
+--  una tabla referenciada por una clave ajena.
+--
+--  Se reinician los contadores AUTO_INCREMENT para que las claves
+--  sustitutas sean siempre las mismas y el modelo resulte reproducible.
+--
+--  Estas sentencias van antes de START TRANSACTION porque ALTER TABLE
+--  provoca una confirmacion implicita en MySQL.
+-- ---------------------------------------------------------------------
+DELETE FROM persona;
+DELETE FROM nivel_educativo;
+DELETE FROM sexo;
+ALTER TABLE sexo            AUTO_INCREMENT = 1;
+ALTER TABLE nivel_educativo AUTO_INCREMENT = 1;
+
 START TRANSACTION;
 
 -- ---------------------------------------------------------------------

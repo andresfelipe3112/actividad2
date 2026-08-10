@@ -42,7 +42,7 @@ docker compose up -d --wait
 ./scripts/db.sh < sql/01_esquema_y_staging.sql
 
 # 3. Cargar los datos de la hoja de cálculo
-python3 scripts/db_load.py
+./scripts/py scripts/db_load.py
 
 # 4. Ejecutar el proceso completo de normalización y verificación
 for f in sql/03_*.sql sql/04_*.sql sql/05_*.sql sql/06_*.sql \
@@ -54,7 +54,7 @@ done
 ./scripts/db.sh --force < sql/10_pruebas_integridad.sql
 
 # 6. Regenerar las figuras del informe
-python3 scripts/genera_diagramas.py
+./scripts/py scripts/genera_diagramas.py
 ```
 
 Restauración desde el respaldo, sin necesidad de rehacer el proceso:
@@ -133,6 +133,6 @@ el orden en que se tomen las capturas es indiferente. Guarda las imágenes en
 `evidencias/` con el nombre que el guion indica y luego regenera el informe:
 
 ```bash
-python3 scripts/genera_informe.py    # incorpora las capturas al documento
-python3 scripts/estima_paginas.py    # verifica la extensión del cuerpo
+./scripts/py scripts/genera_informe.py    # incorpora las capturas al documento
+./scripts/py scripts/estima_paginas.py    # verifica la extensión del cuerpo
 ```

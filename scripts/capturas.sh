@@ -15,6 +15,7 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 DB="./scripts/db.sh"
+PY="./scripts/py"          # resuelve un Python que tenga las dependencias
 
 titulo() {
     printf '\n'
@@ -43,7 +44,7 @@ case "${1:-lista}" in
 
 1)  titulo 1 "captura1_carga_datos.png" \
         "Perfilado del dataset y carga de los 10.280 registros con db_load.py"
-    python3 scripts/db_load.py
+    $PY scripts/db_load.py
     ;;
 
 2)  titulo 2 "captura2_verificacion_1fn_2fn.png" \
@@ -122,7 +123,7 @@ case "${1:-lista}" in
     9   Consultas analiticas
    10   Repositorio local
 
-  Al terminar:  python3 scripts/genera_informe.py
+  Al terminar:  ./scripts/py scripts/genera_informe.py
 
 FIN
     ;;

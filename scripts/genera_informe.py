@@ -27,6 +27,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
+from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
 EVIDENCIAS = RAIZ / "evidencias"
@@ -36,7 +37,9 @@ DESTINO = RAIZ / "entregable" / "Informe_Normalizacion_Andres_Pinilla.docx"
 FUENTE = "Times New Roman"
 TAM = Pt(12)
 GRIS = RGBColor(0x44, 0x44, 0x44)
-ANCHO_FIG = 12.8          # centimetros
+ANCHO_FIG = 12.8          # centimetros: ancho de las figuras del cuerpo
+ALTO_MAX_FIG = 6.5        # centimetros: alto maximo de una figura del cuerpo
+ALTO_MAX_ANEXO = 12.0     # centimetros: alto maximo de una figura del anexo
 
 # Captura insertada en el cuerpo del informe: es la que sostiene el
 # argumento central del ejercicio.
@@ -190,14 +193,24 @@ def leyenda(doc, etiqueta, texto):
     return p
 
 
-def imagen(doc, ruta: Path, etiqueta, titulo, ancho_cm=ANCHO_FIG):
-    """Inserta una imagen centrada con su leyenda, o un marcador si falta."""
+def imagen(doc, ruta: Path, etiqueta, titulo, ancho_cm=ANCHO_FIG, alto_max_cm=ALTO_MAX_FIG):
+    """Inserta una imagen centrada con su leyenda, o un marcador si falta.
+
+    Las capturas de terminal tienen proporciones muy dispares: unas son
+    verticales y otras muy alargadas. Para que ninguna desborde la caja de
+    texto, se escala al ancho indicado salvo que ello supere el alto
+    maximo, caso en el cual manda el alto.
+    """
     if ruta.exists():
+        ancho_px, alto_px = Image.open(ruta).size
+        proporcion = ancho_px / alto_px
+        ancho_final = min(ancho_cm, alto_max_cm * proporcion)
+
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_before = Pt(6)
         p.paragraph_format.space_after = Pt(0)
-        p.add_run().add_picture(str(ruta), width=Cm(ancho_cm))
+        p.add_run().add_picture(str(ruta), width=Cm(ancho_final))
     else:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -352,40 +365,37 @@ def marco(doc):
     ], sangria=False)
 
     parrafo(doc,
-        "El mecanismo se entiende observando lo que ocurre cuando no se normaliza. Agrupar toda "
-        "la informacion en una sola tabla provoca tres anomalias (pp. 117-118): la de insercion "
+        "El mecanismo se entiende observando lo que ocurre cuando no se normaliza. Agrupar toda la "
+        "informacion en una sola tabla provoca tres anomalias (pp. 117-118): la de insercion "
         "impide registrar una entidad que aun no tenga hechos asociados; la de modificacion "
         "aparece cuando un mismo hecho esta en muchas filas, y corregirlo en unas y no en otras "
-        "deja la base inconsistente; la de eliminacion hace que, al borrar las filas de hechos, "
-        "desaparezca la informacion descriptiva que solo ellas sostenian.")
-
-    parrafo(doc,
-        "La normalizacion ataca la causa comun de las tres: el almacenamiento repetido de un "
-        "mismo hecho. Al descomponer la relacion para que cada hecho se registre una sola vez, la "
-        "inconsistencia deja de ser posible por construccion y no por disciplina de quien "
-        "actualiza. Los autores advierten, eso si, que al avanzar el proceso las relaciones se "
-        "fragmentan, de modo que lo natural suele ser llegar hasta la 3FN (p. 88).")
+        "deja la base inconsistente; la de eliminacion borra la informacion descriptiva que solo "
+        "esas filas sostenian. La normalizacion ataca la causa comun de las tres: el "
+        "almacenamiento repetido de un mismo hecho. Al descomponer la relacion para que cada hecho "
+        "se registre una sola vez, la inconsistencia deja de ser posible por construccion. Los "
+        "autores advierten, eso si, que al avanzar el proceso las relaciones se fragmentan, de "
+        "modo que lo natural suele ser llegar hasta la 3FN (p. 88).")
 
     doc.add_heading("2.2. Procedimientos para normalizar una base de datos relacional",
                     level=2)
 
     parrafo(doc,
         "El procedimiento parte de la dependencia funcional. Segun la definicion de Codd que "
-        "recogen los autores, B es funcionalmente dependiente de A si para cada valor de A "
-        "existe un valor de B, y solo uno, asociado con el (p. 79). De ahi se derivan la "
-        "dependencia completa, cuando B no depende de ningun subconjunto propio de A, y la "
-        "transitiva, cuando A determina B y B determina C siendo B un atributo no clave "
-        "(p. 80). Sobre esa base, los pasos son:", sangria=False)
+        "recogen los autores, B es funcionalmente dependiente de A si para cada valor de A existe "
+        "un valor de B, y solo uno, asociado con el (p. 79). De ahi se derivan la dependencia "
+        "completa, cuando B no depende de ningun subconjunto propio de A, y la transitiva, cuando "
+        "A determina B y B determina C siendo B un atributo no clave (p. 80). Sobre esa base, los "
+        "pasos son:", sangria=False)
 
-    vineta(doc, [("Primera forma normal. ", "n"),
+    vineta(doc, [("1FN. ", "n"),
         ("Comprobar que todos los atributos sean atomicos, es decir, que ninguno tenga por "
-         "dominio un conjunto (p. 82). Los que no lo cumplan pasan a nuevas relaciones.", "")])
+         "dominio un conjunto (p. 82).", "")])
 
-    vineta(doc, [("Segunda forma normal. ", "n"),
+    vineta(doc, [("2FN. ", "n"),
         ("Verificar que cada atributo no clave dependa de forma funcional completa de la clave "
          "primaria (p. 84).", "")])
 
-    vineta(doc, [("Tercera forma normal. ", "n"),
+    vineta(doc, [("3FN. ", "n"),
         ("Eliminar las dependencias transitivas entre la clave primaria y los atributos que no "
          "participen en una clave alternativa; el determinante intermedio pasa a ser clave "
          "primaria de una relacion nueva (p. 85).", "")])
@@ -398,8 +408,8 @@ def marco(doc):
     parrafo(doc,
         "Se adopto el enfoque de analisis —entender la realidad como una unica tupla con "
         "multiples y heterogeneos campos a la que se aplican en fases progresivas las reglas de "
-        "normalizacion (p. 119)— porque la hoja de calculo entregada es literalmente esa "
-        "relacion universal de partida.")
+        "normalizacion (p. 119)— porque la hoja de calculo entregada es esa relacion universal "
+        "de partida.")
 
 
 def datos_y_carga(doc):
@@ -444,22 +454,17 @@ def datos_y_carga(doc):
     enriquecido(doc, [
         ("Al conservarse intacta hasta el final, sirve de testigo para demostrar que la "
          "descomposicion no perdio informacion. La carga se hizo con el db_load.py que la "
-         "actividad senala como insumo, el cual no podia ejecutarse tal como venia: se conectaba "
-         "a SQLite en lugar de MySQL, leia un datos.csv inexistente, definia una tabla de tres "
-         "columnas ajena a data.xlsx y recorria el lector del archivo despues de cerrarlo, por lo "
-         "que nunca habria insertado una fila. La version adaptada conserva su intencion, perfila "
-         "los datos, ", ""),
+         "actividad senala como insumo, el cual no podia ejecutarse tal como venia: se conectaba a "
+         "SQLite en lugar de MySQL, leia un datos.csv inexistente y recorria el lector del archivo "
+         "despues de cerrarlo, por lo que nunca habria insertado una fila. La version adaptada "
+         "conserva su intencion, perfila los datos, ", ""),
         ("genera las sentencias SQL de carga", "n"),
-        (" —21 INSERT multi-fila de hasta 500 tuplas— y las ejecuta en una transaccion. El "
-         "original se conservo sin modificar.", ""),
+        (" —21 INSERT multi-fila de hasta 500 tuplas— y las ejecuta en una transaccion.", ""),
     ], sangria=False)
 
 
 def normalizacion(doc):
     doc.add_heading("4. Proceso de normalizacion", level=1)
-
-    imagen(doc, DIAGRAMAS / "figura2_proceso_normalizacion.png", "Figura 1",
-           "Etapas del proceso de normalizacion aplicado al conjunto de datos")
 
     enriquecido(doc, [
         ("Primera y segunda forma normal. ", "n"),
@@ -468,9 +473,9 @@ def normalizacion(doc):
          "repetitivos y la clave id es valida —10.280 filas frente a 10.280 valores distintos, sin "
          "nulos—, luego R0 esta en 1FN. Esa clave consta de un unico atributo, y un conjunto de un "
          "solo elemento no admite subconjuntos propios no vacios: toda dependencia respecto a ella "
-         "es necesariamente completa, el razonamiento que los autores aplican a la relacion "
-         "Pedidos en su Ejemplo 3.8 (p. 84). Se verifico ademas que ningun valor de id determina "
-         "mas de un valor de los atributos restantes: cero incumplimientos. R0 esta en 2FN.", ""),
+         "es necesariamente completa, el razonamiento que los autores aplican a Pedidos en su "
+         "Ejemplo 3.8 (p. 84). Se verifico ademas que ningun id determina mas de un valor de los "
+         "atributos restantes. R0 esta en 2FN.", ""),
     ], sangria=False)
 
     enriquecido(doc, [
@@ -482,10 +487,10 @@ def normalizacion(doc):
          "anios_esc corresponden a mas de un nivel porque los rangos se solapan. Con 9 anios hay "
          "personas en primaria completa y en secundaria completa —3.401 registros afectados—; "
          "con 12 y 13 el solapamiento se da entre secundaria y medio superior. Ninguna de las "
-         "cinco dependencias evaluadas entre atributos no clave se cumple (Figura 2).", ""),
+         "cinco dependencias evaluadas entre atributos no clave se cumple (Figura 1).", ""),
     ], sangria=False)
 
-    imagen(doc, EVIDENCIAS / CAPTURA_DF, "Figura 2",
+    imagen(doc, EVIDENCIAS / CAPTURA_DF, "Figura 1",
            "Prueba empirica de las dependencias funcionales sobre los 10.280 registros")
 
     enriquecido(doc, [
@@ -501,14 +506,13 @@ def normalizacion(doc):
     ], sangria=False)
 
     parrafo(doc,
-        "Y ese analisis si estaba incompleto. El nivel educativo no es un rotulo de texto: es "
-        "una entidad con atributos propios, tres de los cuales se derivan del propio conjunto de "
-        "datos mediante funciones de agregacion, sin anadir informacion externa: el orden del "
-        "nivel en la progresion educativa y los anios de escolaridad minimos y maximos que le "
-        "corresponden. Al completar el diseno con ellos se obtiene la relacion ampliada R0', "
-        "sobre la que se probaron las dependencias que forman la transitividad: las cuatro se "
-        "cumplen sin un solo incumplimiento, y nivel_edu no es clave candidata, pues sus 4 "
-        "valores se reparten entre 10.280 tuplas. Se tiene un determinante no clave:")
+        "Y ese analisis si estaba incompleto. El nivel educativo no es un rotulo de texto: es una "
+        "entidad con atributos propios, tres de los cuales se derivan del propio conjunto de datos "
+        "mediante funciones de agregacion: el orden del nivel en la progresion educativa y los "
+        "anios de escolaridad minimos y maximos que le corresponden. Al completar el diseno con "
+        "ellos se obtiene la relacion ampliada R0', donde las cuatro dependencias que forman la "
+        "transitividad se cumplen sin un solo incumplimiento y nivel_edu no es clave candidata, "
+        "pues sus 4 valores se reparten entre 10.280 tuplas:")
 
     codigo(doc, [
         "id  ->  nivel_edu  ->  {orden_nivel, anios_min_nivel, anios_max_nivel}",
@@ -524,7 +528,7 @@ def normalizacion(doc):
 def modelo(doc):
     doc.add_heading("5. Modelo resultante, claves primarias y claves ajenas", level=1)
 
-    imagen(doc, DIAGRAMAS / "figura1_modelo_3fn.png", "Figura 3",
+    imagen(doc, DIAGRAMAS / "figura1_modelo_3fn.png", "Figura 2",
            "Modelo relacional en tercera forma normal, con sus claves y cardinalidades")
 
     leyenda(doc, "Tabla 2", "Claves del modelo en tercera forma normal")
@@ -607,15 +611,12 @@ def repositorio_y_conclusiones(doc):
         sangria=False)
 
     parrafo(doc,
-        "El conjunto de datos se normalizo hasta la tercera forma normal, obteniendo tres "
-        "relaciones con claves primarias, dos claves ajenas, tres claves alternativas y cinco "
-        "restricciones de dominio, con la descomposicion demostrada sin perdida. La leccion "
-        "metodologica mas valiosa fue comprobar que la relacion de partida estaba tecnicamente en "
-        "3FN y, a la vez, cargada de redundancia y de anomalias: las formas normales operan sobre "
-        "los atributos que la relacion contiene, de modo que si el analisis de requisitos omitio "
-        "que el nivel educativo es una entidad con atributos propios, ninguna forma normal "
-        "detectara la omision. Verificar las dependencias con consultas en lugar de suponerlas fue "
-        "lo que permitio descubrirlo.")
+        "La leccion metodologica mas valiosa fue comprobar que la relacion de partida estaba "
+        "tecnicamente en 3FN y, a la vez, cargada de redundancia y de anomalias: las formas "
+        "normales operan sobre los atributos que la relacion contiene, de modo que si el analisis "
+        "de requisitos omitio que el nivel educativo es una entidad con atributos propios, ninguna "
+        "forma normal detectara la omision. Verificar las dependencias con consultas en lugar de "
+        "suponerlas fue lo que permitio descubrirlo.")
 
     parrafo(doc,
         "El beneficio quedo medido sobre datos reales y no postulado en abstracto: la redundancia "
@@ -657,11 +658,17 @@ def anexo(doc):
     doc.add_heading("Anexo. Evidencias de ejecucion", level=1)
 
     parrafo(doc,
-        "Se reproducen las capturas de pantalla de las operaciones ejecutadas sobre el servidor "
-        "MySQL que no se incluyeron en el cuerpo del informe.", sangria=False)
+        "Se reproduce el esquema del proceso seguido y las capturas de pantalla de las operaciones "
+        "ejecutadas sobre el servidor MySQL que no se incluyeron en el cuerpo del informe.",
+        sangria=False)
+
+    imagen(doc, DIAGRAMAS / "figura2_proceso_normalizacion.png", "Figura 3",
+           "Etapas del proceso de normalizacion aplicado al conjunto de datos",
+           14.5, ALTO_MAX_ANEXO)
 
     for indice, (archivo, titulo) in enumerate(CAPTURAS_ANEXO, start=4):
-        imagen(doc, EVIDENCIAS / archivo, f"Figura {indice}", titulo, 14.5)
+        imagen(doc, EVIDENCIAS / archivo, f"Figura {indice}", titulo,
+               14.5, ALTO_MAX_ANEXO)
 
 
 def main() -> None:

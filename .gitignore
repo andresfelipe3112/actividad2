@@ -4,3 +4,7 @@
 # Entorno de Python
 __pycache__/
 *.pyc
+
+# Carpeta con las capturas originales tal como las guardo macOS;
+# las versiones definitivas, ya renombradas, estan en evidencias/
+scripts/capturas /
