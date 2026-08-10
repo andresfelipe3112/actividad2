@@ -118,3 +118,21 @@ de la actividad. El original se conserva sin cambios en
 
 Martínez López, F. J. y Gallegos Ruiz, A. (2017). *Programación de bases de datos
 relacionales*. RA-MA Editorial.
+
+---
+
+## Capturas de pantalla del informe
+
+```bash
+./scripts/capturas.sh        # lista las 10 operaciones a capturar
+./scripts/capturas.sh 3      # ejecuta la operación 3 y espera la captura
+```
+
+Cada opción deja la base de datos en el estado que la prueba requiere, de modo que
+el orden en que se tomen las capturas es indiferente. Guarda las imágenes en
+`evidencias/` con el nombre que el guion indica y luego regenera el informe:
+
+```bash
+python3 scripts/genera_informe.py    # incorpora las capturas al documento
+python3 scripts/estima_paginas.py    # verifica la extensión del cuerpo
+```
