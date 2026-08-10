@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="480" viewBox="0 0 1360 480">
+<rect width="1360" height="480" fill="#ffffff"/>
+<text x="680.0" y="48" font-family="'Times New Roman', Times, serif" font-size="25" font-weight="bold" fill="#1a2733" text-anchor="middle">Proceso de normalizacion aplicado al conjunto de datos</text>
+<text x="680.0" y="74" font-family="'Times New Roman', Times, serif" font-size="15.5" fill="#5b6b7a" text-anchor="middle">Enfoque de analisis: de la relacion universal a la tercera forma normal</text>
+<rect x="10.0" y="140" width="290" height="250" rx="8" fill="#ffffff" stroke="#8899a8" stroke-width="1.5"/>
+<rect x="10.0" y="140" width="290" height="6" rx="3" fill="#527a8a"/>
+<text x="155.0" y="180" font-family="'Times New Roman', Times, serif" font-size="17.5" font-weight="bold" fill="#1a2733" text-anchor="middle">R0  ·  Relacion universal</text>
+<text x="155.0" y="216" font-family="'Times New Roman', Times, serif" font-size="14.5" fill="#5b6b7a" text-anchor="middle">stg_encuesta (id, edad, nivel_edu,</text>
+<text x="155.0" y="238" font-family="'Times New Roman', Times, serif" font-size="14.5" fill="#5b6b7a" text-anchor="middle">ingreso_mensual, sex, anios_esc)</text>
+<line x1="40.0" y1="290" x2="270.0" y2="290" stroke="#dde5ea" stroke-width="1.2"/>
+<text x="155.0" y="320" font-family="'Times New Roman', Times, serif" font-size="16" font-weight="bold" fill="#2f4356" text-anchor="middle">10.280 filas  ·  1 tabla</text>
+<text x="155.0" y="348" font-family="'Times New Roman', Times, serif" font-size="13.5" font-style="italic" fill="#5b6b7a" text-anchor="middle">Copia literal de data.xlsx</text>
+<path d="M 310.0 265.0 H 344.0" stroke="#2f4356" stroke-width="2.4" fill="none"/>
+<path d="M 344.0 265.0 l -11 -7 v 14 Z" fill="#2f4356"/>
+<rect x="360.0" y="140" width="290" height="250" rx="8" fill="#ffffff" stroke="#8899a8" stroke-width="1.5"/>
+<rect x="360.0" y="140" width="290" height="6" rx="3" fill="#527a8a"/>
+<text x="505.0" y="180" font-family="'Times New Roman', Times, serif" font-size="17.5" font-weight="bold" fill="#1a2733" text-anchor="middle">1FN  y  2FN</text>
+<text x="505.0" y="216" font-family="'Times New Roman', Times, serif" font-size="14.5" fill="#5b6b7a" text-anchor="middle">Atributos atomicos, sin grupos</text>
+<text x="505.0" y="238" font-family="'Times New Roman', Times, serif" font-size="14.5" fill="#5b6b7a" text-anchor="middle">repetitivos; clave primaria simple</text>
+<line x1="390.0" y1="290" x2="620.0" y2="290" stroke="#dde5ea" stroke-width="1.2"/>
+<text x="505.0" y="320" font-family="'Times New Roman', Times, serif" font-size="16" font-weight="bold" fill="#2f4356" text-anchor="middle">Se cumplen  ·  verificado</text>
+<text x="505.0" y="348" font-family="'Times New Roman', Times, serif" font-size="13.5" font-style="italic" fill="#5b6b7a" text-anchor="middle">Toda DF respecto a id es completa</text>
+<path d="M 660.0 265.0 H 694.0" stroke="#2f4356" stroke-width="2.4" fill="none"/>
+<path d="M 694.0 265.0 l -11 -7 v 14 Z" fill="#2f4356"/>
+<rect x="710.0" y="140" width="290" height="250" rx="8" fill="#ffffff" stroke="#8899a8" stroke-width="1.5"/>
+<rect x="710.0" y="140" width="290" height="6" rx="3" fill="#527a8a"/>
+<text x="855.0" y="180" font-family="'Times New Roman', Times, serif" font-size="17.5" font-weight="bold" fill="#1a2733" text-anchor="middle">Analisis de DF  ·  3FN</text>
+<text x="855.0" y="216" font-family="'Times New Roman', Times, serif" font-size="14.5" fill="#5b6b7a" text-anchor="middle">id -&gt; nivel_edu -&gt; {orden,</text>
+<text x="855.0" y="238" font-family="'Times New Roman', Times, serif" font-size="14.5" fill="#5b6b7a" text-anchor="middle">anios_min, anios_max}</text>
+<line x1="740.0" y1="290" x2="970.0" y2="290" stroke="#dde5ea" stroke-width="1.2"/>
+<text x="855.0" y="320" font-family="'Times New Roman', Times, serif" font-size="16" font-weight="bold" fill="#b4472e" text-anchor="middle">Dependencia transitiva</text>
+<text x="855.0" y="348" font-family="'Times New Roman', Times, serif" font-size="13.5" font-style="italic" fill="#5b6b7a" text-anchor="middle">nivel_edu es determinante no clave</text>
+<path d="M 1010.0 265.0 H 1044.0" stroke="#2f4356" stroke-width="2.4" fill="none"/>
+<path d="M 1044.0 265.0 l -11 -7 v 14 Z" fill="#2f4356"/>
+<rect x="1060.0" y="140" width="290" height="250" rx="8" fill="#eef4f7" stroke="#2f4356" stroke-width="2.2"/>
+<rect x="1060.0" y="140" width="290" height="6" rx="3" fill="#2f4356"/>
+<text x="1205.0" y="180" font-family="'Times New Roman', Times, serif" font-size="17.5" font-weight="bold" fill="#1a2733" text-anchor="middle">Modelo en 3FN</text>
+<text x="1205.0" y="216" font-family="'Times New Roman', Times, serif" font-size="14.5" fill="#5b6b7a" text-anchor="middle">sexo  +  nivel_educativo</text>
+<text x="1205.0" y="238" font-family="'Times New Roman', Times, serif" font-size="14.5" fill="#5b6b7a" text-anchor="middle">+  persona</text>
+<line x1="1090.0" y1="290" x2="1320.0" y2="290" stroke="#dde5ea" stroke-width="1.2"/>
+<text x="1205.0" y="320" font-family="'Times New Roman', Times, serif" font-size="16" font-weight="bold" fill="#2f4356" text-anchor="middle">3 tablas  ·  2 claves ajenas</text>
+<text x="1205.0" y="348" font-family="'Times New Roman', Times, serif" font-size="13.5" font-style="italic" fill="#5b6b7a" text-anchor="middle">Redundancia categorica: -92,39 %</text>
+<text x="680.0" y="440" font-family="'Times New Roman', Times, serif" font-size="14.5" fill="#5b6b7a" text-anchor="middle">La descomposicion es sin perdida de informacion: la reunion natural de las tres relaciones reproduce R0 con huella MD5 identica.</text>
+</svg>

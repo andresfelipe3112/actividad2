@@ -1,0 +1,6 @@
+# Artefactos de sistema
+.DS_Store
+
+# Entorno de Python
+__pycache__/
+*.pyc
